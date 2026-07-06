@@ -11,3 +11,4 @@ export { useNotesStore, STATE_TAG_LABELS, ACTION_TAG_LABELS } from './useNotesSt
 export { useAuthStore } from './useAuthStore';
 export { useBlockStore } from './useBlockStore';
 export { usePointStore, SHOP_ITEMS, BADGES } from './usePointStore';
+export { useAppBuilderStore } from './useAppBuilderStore';

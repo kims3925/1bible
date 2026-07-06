@@ -10,11 +10,13 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useAuthStore, useBlockStore } from '@/stores';
+import { AppBuilder } from '@/components/app-builder';
 import type { UserLink, ProfileTheme, BlockVisibility } from '@/types';
 
-type ManagerPanel = 'edit' | 'blocks' | 'links' | 'content' | 'settings';
+type ManagerPanel = 'builder' | 'edit' | 'blocks' | 'links' | 'content' | 'settings';
 
 const SIDEBAR_ITEMS: { key: ManagerPanel; label: string; icon: string }[] = [
+  { key: 'builder', label: '앱 빌더', icon: '&#128640;' },
   { key: 'edit', label: '프로필 편집', icon: '&#9998;' },
   { key: 'blocks', label: '콘텐츠 블록', icon: '&#9638;' },
   { key: 'links', label: '링크 관리', icon: '&#128279;' },
@@ -147,7 +149,7 @@ export default function ManagerDashboard() {
     publish, signOut,
   } = useAuthStore();
 
-  const [activePanel, setActivePanel] = useState<ManagerPanel>('edit');
+  const [activePanel, setActivePanel] = useState<ManagerPanel>('builder');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState('');
@@ -304,6 +306,10 @@ export default function ManagerDashboard() {
               {saveMessage}
             </div>
           )}
+
+          {/* ========== 앱 빌더 패널 (v7.0) ========== */}
+          {activePanel === 'builder' && <AppBuilder />}
+
 
           {/* ========== 프로필 편집 패널 ========== */}
           {activePanel === 'edit' && (
@@ -779,7 +785,8 @@ export default function ManagerDashboard() {
             </div>
           )}
 
-          {/* ========== 하단 액션 바 ========== */}
+          {/* ========== 하단 액션 바 (v6.0 패널 전용 — 앱 빌더는 자체 출시 버튼 사용) ========== */}
+          {activePanel !== 'builder' && (
           <div className="sticky bottom-0 mt-8 flex gap-3 border-t bg-slate-50 pt-4 pb-6">
             <button
               onClick={() => window.open(`/u/${user.username}`, '_blank')}
@@ -800,6 +807,7 @@ export default function ManagerDashboard() {
               &#128640; 발행하기
             </button>
           </div>
+          )}
         </div>
       </main>
 
