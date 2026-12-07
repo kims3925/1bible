@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성경 지도 PPT 만들기</title>
+<meta name="description" content="본문과 대상을 고르면 개역한글 본문과 한글 지명 지도가 들어간 PowerPoint를 브라우저에서 바로 만듭니다.">
+<style>
+:root {
+  --bg: #f7f5f0; --card: #ffffff; --ink: #222; --sub: #666; --line: #ddd8cc;
+  --accent: #c8553d; --accent-ink: #fff; --ok: #2e7d4f; --warn: #b26a00; --err: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1a18; --card: #262522; --ink: #eee; --sub: #aaa; --line: #3b3934;
+          --accent: #e07a5f; --accent-ink: #1b1a18; --ok: #6fcf97; --warn: #f2c14e; --err: #ff8a80; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+       font: 16px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+.lead { color: var(--sub); margin: 0 0 20px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+h2 { font-size: 1.05rem; margin: 0 0 12px; }
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+input[type=text], select, textarea { width: 100%; padding: 10px 12px; font: inherit; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+textarea { min-height: 90px; font-size: 14px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+.hint { color: var(--sub); font-size: 13px; margin: 4px 0 0; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+@media (max-width: 560px) { .checks { grid-template-columns: 1fr; } }
+.checks label { font-weight: 400; margin: 0; display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.checks small { display: block; color: var(--sub); font-size: 12px; line-height: 1.4; }
+.checks input { margin-top: 5px; }
+button { font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 10px;
+         background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button:disabled { opacity: .5; cursor: wait; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.examples button { font-size: 13px; font-weight: 400; padding: 4px 10px; background: transparent;
+                   color: var(--ink); border: 1px solid var(--line); }
+#status { margin: 12px 0 0; font-size: 14px; color: var(--sub); white-space: pre-wrap; }
+#status.err { color: var(--err); }
+.files { list-style: none; padding: 0; margin: 8px 0 0; }
+.files li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.files a { color: var(--accent); font-weight: 600; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+.badge.ok { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.badge.bad { background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+#preview { width: 100%; border-radius: 8px; border: 1px solid var(--line); margin-top: 12px; display: none; }
+details summary { cursor: pointer; font-weight: 600; }
+a { color: var(--accent); }
+footer { color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>성경 지도 PPT 만들기</h1>
+  <p class="lead">본문과 대상을 고르면 개역한글 본문과 한글 지명 지도가 들어간 PowerPoint를 만듭니다.
+    모든 작업은 이 브라우저 안에서 하며, 입력한 내용은 서버로 보내지 않습니다.</p>
+
+  <section>
+    <h2>1. 본문과 대상</h2>
+    <label for="passage">본문</label>
+    <input id="passage" type="text" value="삼상 17" placeholder="예: 삼상 17, 눅 10:25-37, 창세기 12장">
+    <div class="examples" id="examples"></div>
+    <div class="row">
+      <div>
+        <label for="audience">대상</label>
+        <select id="audience">
+          <option value="유치">유치부</option>
+          <option value="초등저" selected>초등 저학년</option>
+          <option value="초등고">초등 고학년</option>
+          <option value="중고등">중고등부</option>
+          <option value="일반">청장년 (일반)</option>
+        </select>
+      </div>
+      <div>
+        <label for="lang">언어</label>
+        <select id="lang">
+          <option value="ko" selected>한국어 (개역한글)</option>
+          <option value="en">English (KJV)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. 넣을 내용</h2>
+    <div class="checks" id="content"><p class="hint">준비 중…</p></div>
+    <p class="hint">대상을 바꾸면 그 대상에 맞는 권장 선택으로 바뀝니다.</p>
+  </section>
+
+  <section>
+    <details>
+      <summary>3. 더 하기 (선택)</summary>
+      <label for="text">내 본문 넣기 (개역개정 등)</label>
+      <textarea id="text" placeholder="# 이름: 개역개정&#10;17:1 블레셋 사람들이 ..."></textarea>
+      <p class="hint">한 줄에 한 절. 첫 줄 "# 이름: 역본 이름"은 선택입니다. 지도 이름은 넣은 본문과 다시 대조합니다.
+        넣은 본문의 출처와 이용 조건은 직접 확인해 주세요.</p>
+      <label for="explain">AI가 쓴 장소 설명 (JSON)</label>
+      <textarea id="explain" placeholder='{"places": {"엘라 골짜기": "다윗이 골리앗과 싸운 골짜기예요."}, "questions": ["..."]}'></textarea>
+      <p class="hint">한 번 만들면 나오는 "ChatGPT 요청문"을 내 AI에 붙여 넣고, 받은 답을 여기에 넣어 다시 만드세요.
+        숫자나 본문에 없는 지명이 들어간 설명은 자동으로 빠집니다.</p>
+    </details>
+  </section>
+
+  <section>
+    <button id="go" disabled>준비 중…</button>
+    <p id="status">처음 한 번은 실행 도구(약 20MB)와 지도 자료(12MB)를 받느라 30초쯤 걸립니다.</p>
+    <div id="result"></div>
+    <img id="preview" alt="지도 미리보기">
+  </section>
+
+  <section>
+    <h2>내 PC에 설치해서 쓰기</h2>
+    <p>같은 도구를 내려받아 PC에서 쓰거나 Claude Skill·ChatGPT에 첨부할 수 있습니다.</p>
+    <p><a href="/biblemap/biblemap-ko.zip" download>biblemap-ko.zip 내려받기</a> (약 12MB) —
+      안의 <code>README_사용법.md</code>를 보세요. Windows는 Python 설치 후 <code>만들기.bat</code>을 두 번 누르면 됩니다.</p>
+  </section>
+
+  <footer>
+    자료: 성경전서 개역한글판(대한성서공회), KJV, OpenBible.info Bible Geocoding Data (CC BY 4.0),
+    STEP Bible (www.STEPBible.org, CC BY 4.0), Made with Natural Earth. 위치에 "(추정)"이 붙은 곳은 학자마다 의견이 다릅니다.
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const status = (msg, err) => { $("status").textContent = msg; $("status").className = err ? "err" : ""; };
+const EXAMPLES = ["창 12", "출 14", "삼상 17", "눅 10:25-37", "행 13", "요 4"];
+let py, urls = [];
+
+for (const ex of EXAMPLES) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = ex;
+  b.onclick = () => { $("passage").value = ex; };
+  $("examples").appendChild(b);
+}
+
+const GLUE = `
+import contextlib, io, json, os, shutil, sys
+sys.path.insert(0, "/app/biblemap-ko/scripts")
+from biblemap.audience import find_audience
+from biblemap.cli import main
+from biblemap.content import CONTENT, recommended
+
+def content_list():
+    return json.dumps([{"key": k, "name": n, "desc": d} for k, n, d, _ in CONTENT], ensure_ascii=False)
+
+def recommend(aud):
+    return json.dumps(recommended(find_audience(aud)))
+
+def run(argv_json):
+    argv = json.loads(argv_json)
+    shutil.rmtree("/out", ignore_errors=True)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        try:
+            code = main(argv + ["--out", "/out"])
+        except SystemExit as e:  # argparse 오류
+            code = e.code
+    files = sorted(os.listdir("/out")) if os.path.isdir("/out") else []
+    return json.dumps({"code": code, "out": buf.getvalue().strip(), "files": files}, ensure_ascii=False)
+`;
+
+async function boot() {
+  try {
+    status("실행 도구를 불러오는 중…");
+    py = await loadPyodide();
+    status("PowerPoint 라이브러리를 설치하는 중…");
+    await py.loadPackage(["micropip", "lxml", "pillow"]);
+    await py.runPythonAsync(`import micropip\nawait micropip.install("python-pptx")`);
+    status("지도 자료를 받는 중… (12MB)");
+    const res = await fetch("/biblemap/biblemap-ko.zip");
+    if (!res.ok) throw new Error("지도 자료를 받지 못했습니다: " + res.status);
+    py.unpackArchive(await res.arrayBuffer(), "zip", { extractDir: "/app" });
+    py.runPython(GLUE);
+    renderContent();
+    $("go").disabled = false; $("go").textContent = "PPT 만들기";
+    status("준비됐습니다. 본문과 대상을 확인하고 'PPT 만들기'를 누르세요.");
+  } catch (e) {
+    console.error(e);
+    status("준비하지 못했습니다: " + e.message + "\n새로 고침해 보세요. 계속 안 되면 아래 ZIP을 내려받아 PC에서 쓰세요.", true);
+  }
+}
+
+function renderContent() {
+  const items = JSON.parse(py.globals.get("content_list")());
+  $("content").innerHTML = "";
+  for (const it of items) {
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" data-key="${it.key}"><span>${it.name}<small>${it.desc}</small></span>`;
+    $("content").appendChild(l);
+  }
+  applyRecommended();
+}
+
+function applyRecommended() {
+  if (!py) return;
+  const rec = JSON.parse(py.globals.get("recommend")($("audience").value));
+  for (const box of $("content").querySelectorAll("input")) box.checked = !!rec[box.dataset.key];
+}
+$("audience").addEventListener("change", applyRecommended);
+
+const MIME = {
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  png: "image/png", json: "application/json", csv: "text/csv", txt: "text/plain", kml: "application/vnd.google-earth.kml+xml",
+};
+const ORDER = ["pptx", "png", "kml", "txt", "csv", "json"];
+const DESC = {
+  pptx: "PowerPoint 덱", png: "지도 그림", kml: "Google Earth 3D 지도 파일", txt: "내 AI에 붙여 넣을 요청문",
+  csv: "검토 목록", json: "장소 목록 / 검사 결과",
+};
+
+async function make() {
+  $("go").disabled = true; $("result").innerHTML = ""; $("preview").style.display = "none";
+  urls.forEach(URL.revokeObjectURL); urls = [];
+  status("만드는 중…");
+  await new Promise((r) => setTimeout(r, 30));
+  try {
+    const argv = ["make", "--passage", $("passage").value.trim(), "--audience", $("audience").value, "--lang", $("lang").value];
+    for (const box of $("content").querySelectorAll("input")) argv.push((box.checked ? "--" : "--no-") + box.dataset.key);
+    if ($("text").value.trim()) {
+      py.FS.writeFile("/tmp/text.txt", $("text").value);
+      argv.push("--text", "/tmp/text.txt");
+    }
+    if ($("explain").value.trim()) {
+      JSON.parse($("explain").value);  // 형식 오류는 여기서 알린다
+      py.FS.writeFile("/tmp/explain.json", $("explain").value);
+      argv.push("--explain", "/tmp/explain.json");
+    }
+    const r = JSON.parse(py.globals.get("run")(JSON.stringify(argv)));
+    let info = {};
+    try { info = JSON.parse(r.out.split("\n").pop()); } catch { info = { error: r.out || "알 수 없는 오류" }; }
+    if (info.error || !r.files.length) { status("만들지 못했습니다: " + (info.error || r.out), true); return; }
+    showResult(info, r.files);
+  } catch (e) {
+    console.error(e);
+    status("오류: " + e.message, true);
+  } finally {
+    $("go").disabled = false;
+  }
+}
+
+function showResult(info, files) {
+  const ok = info.check === "통과";
+  status("");
+  const head = document.createElement("p");
+  head.innerHTML = `<span class="badge ${ok ? "ok" : "bad"}">자동 검사 ${ok ? "통과" : info.check}</span>
+    &nbsp;슬라이드 ${info.slides}장 · 장소 ${info.places}곳 (지도 표시 ${info.on_map}) · 검토할 항목 ${info.review}건` +
+    (info.ai_explained ? ` · AI 설명 ${info.ai_explained}곳` : "");
+  $("result").appendChild(head);
+  if (!ok) {
+    const p = document.createElement("p"); p.className = "hint";
+    p.textContent = "검사에 걸린 곳이 있어 파일 이름에 _검토필요가 붙었습니다. 검토 목록(csv)을 보고 PowerPoint에서 고쳐 쓰세요.";
+    $("result").appendChild(p);
+  }
+  const ext = (f) => f.split(".").pop();
+  files.sort((a, b) => ORDER.indexOf(ext(a)) - ORDER.indexOf(ext(b)));
+  const ul = document.createElement("ul"); ul.className = "files";
+  for (const f of files) {
+    const e = ext(f);
+    const blob = new Blob([py.FS.readFile("/out/" + f)], { type: MIME[e] || "application/octet-stream" });
+    const url = URL.createObjectURL(blob); urls.push(url);
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="${url}" download="${f}">${f}</a> <span class="hint">${DESC[e] || ""}</span>`;
+    ul.appendChild(li);
+    if (e === "png") { $("preview").src = url; $("preview").style.display = "block"; }
+  }
+  if (info.earth) {
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="${info.earth}" target="_blank" rel="noopener">Google Earth에서 3D로 보기</a>`;
+    ul.appendChild(li);
+  }
+  $("result").appendChild(ul);
+}
+
+$("go").addEventListener("click", make);
+boot();
+</script>
+</body>
+</html>

@@ -28,6 +28,7 @@ const PUBLIC_PATH_PREFIXES = [
   '/365',        // 365 통독 (읽기는 공개)
   '/progress',   // 진도 확인 (읽기는 공개)
   '/api/public', // 공개 API
+  '/biblemap',   // 성경 지도 PPT 만들기 (정적 페이지)
 ];
 
 // 정적 자산 — 완전 스킵

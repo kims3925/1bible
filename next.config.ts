@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
         source: '/@:slug',
         destination: '/u/:slug',
       },
+      // 성경 지도 PPT 만들기 (정적 페이지, public/biblemap)
+      { source: '/biblemap', destination: '/biblemap/index.html' },
     ];
   },
 };
